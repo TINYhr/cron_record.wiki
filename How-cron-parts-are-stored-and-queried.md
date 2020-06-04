@@ -66,3 +66,32 @@ Will be stored as:
 "cron_day_of_week"=>4
 ```
 
+When query:
+
+```
+Time.new(2020, 6, 2, 15, 0, 0, 0)
+=> 2020-06-02 15:00:00 +0000
+```
+
+This time will be converted to
+
+```
+hour: CronRecord::BIT_CONVERT[time_at.hour] => 32768
+day: CronRecord::BIT_CONVERT[time_at.day] => 4
+month: CronRecord::BIT_CONVERT[time_at.month] => 64
+day_of_week: CronRecord::BIT_CONVERT[time_at.wday]) => 4
+```
+
+Then compared against cron parts:
+
+```
+hour: 32768 & 32768 = 32768
+day: 4294967294 & 4 = 4
+month: 8190  & 64 = 64
+day_of_week: 4 & 4 = 4
+```
+
+So at `Time.new(2020, 6, 2, 15, 0, 0, 0)`, cron will be matched. 
+
+See detail in unit test document outputs and explanation in [Testing](https://github.com/TINYhr/cron_record/wiki/Testing)
+
