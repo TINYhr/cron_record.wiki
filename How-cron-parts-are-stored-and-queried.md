@@ -1,0 +1,52 @@
+# Store cron parts
+
+Each part of cron (minute is not supported, hour, day, month, day of week) is stored separated as bigint, which used as a bit range. Using bit range, we could store more than 1 number, to support range.
+
+```
+i.e. month:
+1 => 2
+3 => 8
+1,2,3 => 2 + 4 + 8 = 14
+* = 1,2,3...11,12 => 2 + 4 + ... + 2048 + 4096 = 8190
+```
+
+This keeps data integrity but still support better in query. 
+
+# Query cron
+
+When query cron by a specific moment, we just simply compare if time part is in according bit range or not. 
+
+```
+i.e. Query Jan against month_part = 2
+Jan = 1
+BIT_CONVERT[1] = 2
+Query: 2 & 2 = 2 >= 1 => match
+
+Query Feb against month_part = 2
+Jan = 2
+BIT_CONVERT[2] = 4
+Query: 4 & 2 = 0 < 1 => not match
+
+Query Feb against month_part = 14 = 2 + 4 + 8
+Jan = 2
+BIT_CONVERT[2] = 4
+Query: 4 & 14 = 4 >= 1 => match
+```
+
+The conner case is with weekday, which make query a bit more complex. If both day and day of week are present (not match any), any day matches one of those 2 conditions are matched.
+
+```
+i.e. cron "0 1 1 * 2" with match "At 01:00 on day-of-month 1 and on Tuesday."
+if today was 2020-06-04
+next at 2020-06-09 01:00:00
+then at 2020-06-16 01:00:00
+then at 2020-06-23 01:00:00
+then at 2020-06-30 01:00:00
+then at 2020-07-01 01:00:00
+```
+
+Ref [crontab.guru](https://crontab.guru/#0_1_1_*_2)
+
+## Match any query
+
+`*` are stored as all bits enabled, so any values are matched
