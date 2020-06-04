@@ -50,3 +50,19 @@ Ref [crontab.guru](https://crontab.guru/#0_1_1_*_2)
 ## Match any query
 
 `*` are stored as all bits enabled, so any values are matched
+
+# Example
+
+```
+cron = "0 15 * * 2"
+```
+
+Will be stored as:
+
+```
+"cron_hour"=>32768,
+"cron_day"=>4294967294,
+"cron_month"=>8190,
+"cron_day_of_week"=>4
+```
+
